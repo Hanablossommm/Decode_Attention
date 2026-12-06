@@ -1,0 +1,51 @@
+Host: Apple M5, macOS ARM64. Validation environment: Python 3.9, CPU PyTorch 2.8.0.
+$ python -m unittest discover -s tests -v
+test_dense_flash_matches_paged_reference (test_cuda.CudaTests) ... skipped 'requires CUDA PyTorch'
+test_opcheck_and_compiled_mutation (test_cuda.CudaTests) ... skipped 'requires CUDA PyTorch'
+test_paging_ragged_mha_gqa_mqa_and_bf16 (test_cuda.CudaTests) ... skipped 'requires CUDA PyTorch'
+test_sdpa_flash_baseline (test_cuda.CudaTests) ... skipped 'requires CUDA PyTorch'
+test_vllm_forward_writes_cache_then_dispatches (test_cuda.CudaTests) ... skipped 'requires CUDA PyTorch'
+test_vllm_paged_baseline (test_cuda.CudaTests) ... skipped 'requires CUDA PyTorch'
+test_vllm_selector_resolves_plugin (test_cuda.CudaTests) ... skipped 'requires CUDA PyTorch'
+test_ragged_and_empty_gqa_across_tiles (test_dense_references.DenseReferenceTests) ... ok
+test_logical_bytes_counts_gqa_kv_once (test_host.HostTests) ... ok
+test_ncu_wide_and_long_exports (test_host.HostTests) ... ok
+test_nsys_sqlite_events (test_host.HostTests) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.034s
+
+OK (skipped=7)
+$ PYTHONPYCACHEPREFIX=/tmp/decode-attention-pycache python -m compileall -q kernels benchmarks integration tests
+OK
+$ bash -n profiling/profile_nsys.sh
+OK
+$ bash -n profiling/profile_ncu.sh
+OK
+OK: benchmarks.bench_decode --help
+OK: benchmarks.bench_sdpa --help
+OK: benchmarks.bench_vllm --help
+OK: benchmarks.bench_e2e --help
+OK: benchmarks.report --help
+OK: wheel install and entry point resolution outside the project directory.
+OK: E2E launch configuration and JSON comparison with mock subprocesses.
+$ python -m benchmarks.bench_decode env
+{
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python": "3.9.6",
+  "torch": "2.8.0",
+  "triton": null,
+  "vllm": null,
+  "nvidia-smi": null,
+  "nvcc": null,
+  "nsys": null,
+  "ncu": null,
+  "cuda_build": null,
+  "cuda_available": false
+}
+$ bash profiling/profile_nsys.sh
+nsys is required
+Exit: 2
+$ bash profiling/profile_ncu.sh
+ncu is required
+Exit: 2
